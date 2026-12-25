@@ -772,13 +772,13 @@ export function buildStreet(
     l.push(pose(p, heading));
     discs.push([...p, r]);
   };
-  /** Moves an object away from obstacles already placed: OpenStreetMap points are accurate to one or two meters. */
+  /** Moves an object off the carriageway as it is drawn and away from obstacles already placed: OpenStreetMap points are accurate to one or two meters. */
   const clear = (p: V2, r: number): V2 | null => {
-    if (isFree(p, r) && trot(p, 0.3)) return p;
+    if (isFree(p, r) && trot(p, 0.3) && !onRoad(p)) return p;
     for (let d = 0.6; d < 4.3; d += 0.6)
       for (let k = 0; k < 10; k++) {
         const q: V2 = [p[0] + Math.cos(k * 0.628) * d, p[1] + Math.sin(k * 0.628) * d];
-        if (isFree(q, r) && trot(q, 0.35) && !onTram(q, 2.2)) return q;
+        if (isFree(q, r) && trot(q, 0.35) && !onRoad(q) && !onTram(q, 2.2)) return q;
       }
     return null;
   };
