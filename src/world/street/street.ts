@@ -463,7 +463,8 @@ export function buildStreet(
       for (const k of [-1.4, 0, 1.4]) discs.push([standoff[0] - Math.sin(b.heading) * k, standoff[1] + Math.cos(b.heading) * k, 0.45]);
       lightSpots(...standoff, 6, 0xdfeaff, 0.8);
     }
-    const q: V2 = [b.p[0] - Math.sin(b.heading) * 2.7, b.p[1] + Math.cos(b.heading) * 2.7];
+    // Past the shelter, the carriageway can be wider than it is at the stop.
+    const q = reversing([b.p[0] - Math.sin(b.heading) * 2.7, b.p[1] + Math.cos(b.heading) * 2.7]);
     const texture = drawing(1.1, 0.34, 260, (context, L, H) => {
       context.fillStyle = "#f3f4f2";
       context.fillRect(0, 0, L, H);
@@ -491,6 +492,7 @@ export function buildStreet(
         ),
       );
     group.add(repeat(post, metal, [pose(q)]));
+    discs.push([...q, 0.08]);
   }
   for (const o of nodeList)
     if (o.t.railway === "tram_stop") {
