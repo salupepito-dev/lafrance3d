@@ -33,6 +33,8 @@ export async function bareGround(
   const top = new Uint8Array(n);
   for (let k = 0; k < n; k++) if (S[k] - T[k] > 0.7) top[k] = 1;
   const lightmap = (k: number) => (data[k * 3] + data[k * 3 + 1] * 2 + data[k * 3 + 2]) / 4;
+  /** Nothing stands above it, so a ray that rises past it reaches the sun, whatever the altitude of the district. */
+  const highest = S.reduce((a, b) => Math.max(a, b));
   /** Is the point in the shadow of an obstacle, for a given sun? */
   const shadow = (i: number, j: number, az: number, el: number) => {
     const dx = Math.sin(az);
@@ -44,7 +46,7 @@ export async function bareGround(
       const b = Math.round(j + dy * r);
       if (a < 0 || b < 0 || a >= W || b >= H) return false;
       const z = z0 + r * t;
-      if (z > 110) return false;
+      if (z > highest) return false;
       if (S[b * W + a] > z) return true;
     }
     return false;
