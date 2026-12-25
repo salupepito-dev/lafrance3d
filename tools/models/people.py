@@ -173,11 +173,11 @@ RB = [
     "claviG",
     "armG",
     "frontG",
-    "handL",
+    "handG",
     "claviD",
     "armD",
     "frontD",
-    "handR",
+    "handD",
     "thighG",
     "legG",
     "footG",
@@ -630,7 +630,7 @@ PEOPLE = [
         seed=3,
     ),
     dict(
-        name="homme1",
+        name="man1",
         g="male",
         races=af,
         outfit="male_casualsuit05",
@@ -642,7 +642,7 @@ PEOPLE = [
         seed=5,
     ),
     dict(
-        name="homme2",
+        name="man2",
         g="male",
         races=eu,
         outfit="male_casualsuit03",
@@ -655,7 +655,7 @@ PEOPLE = [
         seed=7,
     ),
     dict(
-        name="homme3",
+        name="man3",
         g="male",
         races=me,
         outfit="male_casualsuit01",
@@ -667,7 +667,7 @@ PEOPLE = [
         seed=11,
     ),
     dict(
-        name="homme4",
+        name="man4",
         g="male",
         races=af,
         outfit="male_casualsuit04",
@@ -681,7 +681,7 @@ PEOPLE = [
         seed=13,
     ),
     dict(
-        name="homme5",
+        name="man5",
         g="male",
         races=asi,
         outfit="male_casualsuit06",
@@ -709,7 +709,7 @@ PEOPLE = [
         seed=19,
     ),
     dict(
-        name="femme1",
+        name="woman1",
         g="female",
         races=af,
         outfit="female_casualsuit01",
@@ -721,7 +721,7 @@ PEOPLE = [
         seed=23,
     ),
     dict(
-        name="femme2",
+        name="woman2",
         g="female",
         races=eu,
         outfit="female_elegantsuit01",
@@ -734,7 +734,7 @@ PEOPLE = [
         seed=29,
     ),
     dict(
-        name="femme3",
+        name="woman3",
         g="female",
         races=me,
         outfit="female_casualsuit01",
@@ -748,7 +748,7 @@ PEOPLE = [
         seed=31,
     ),
     dict(
-        name="femme4",
+        name="woman4",
         g="female",
         races=asi,
         outfit="female_sportsuit01",
@@ -761,7 +761,7 @@ PEOPLE = [
         seed=37,
     ),
     dict(
-        name="femme5",
+        name="woman5",
         g="female",
         races=af,
         outfit="toigo_halter_dress_midi",

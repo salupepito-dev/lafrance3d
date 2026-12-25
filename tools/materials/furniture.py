@@ -103,7 +103,7 @@ for name, (f, tx, k, rot) in OBJ.items():
     M[y : y + N, x : x + N] = np.dstack([im("occlusion", True), im("roughness", True), im("metalness", True)])
     R[y : y + N, x : x + N] = im("normal")
 json.dump(res, open(O + "models/furniture.json", "w"), separators=(",", ":"))
-for a, n, q in ((C, "color", 84), (M, "materialMap", 80), (R, "relief", 86)):
+for a, n, q in ((C, "color", 84), (M, "material", 80), (R, "relief", 86)):
     Image.fromarray(np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)).save(
         O + f"materials/furniture-{n}.webp", quality=q, method=6
     )
