@@ -13,11 +13,11 @@ import { lighting } from "./lighting.ts";
 import { lowObjects } from "./low-objects.ts";
 import { markings } from "./markings.ts";
 import { PointCloud, readPointCloud } from "./point-cloud.ts";
-import { hollowOut, modelRoof, type Panel } from "./roofs.ts";
+import { type Building3D, hollowOut, modelRoof } from "./roofs.ts";
 import { download } from "./sources/cache.ts";
 import { altitudes, read } from "./sources/ign.ts";
 import { erase, nearWall, quays, reaches, type Structures, supports, toMap } from "./structures.ts";
-import { balconies, near, type Style, type Survey, sharedWall, styleOf } from "./style.ts";
+import { balconies, type Neighbor, near, type Style, type Survey, sharedWall, styleOf } from "./style.ts";
 import { band, canopies, detectBushes, detectTrees, type FlowerBed, plant, type Tree } from "./trees.ts";
 import { findZone } from "./zone-index.ts";
 
@@ -238,7 +238,7 @@ const offsets: { id: string; bdtopo: number | null; lidar: number }[] = [];
 /** Hand-surveyed roof terrace: LiDAR height, no detected faces. */
 const withoutPoints = new PointCloud(e, { x: [], y: [], z: [], c: [] });
 const replaced = new Set([structures?.lock?.cabin.building]);
-const models = z.buildings.map((b: any) =>
+const models: Building3D[][] = z.buildings.map((b: any) =>
   (replaced.has(b.id) ? [] : b.polys)
     .filter((p: P[][]) => {
       const c = p[0][0];
@@ -251,31 +251,32 @@ const models = z.buildings.map((b: any) =>
       return m;
     }),
 );
-const neighbors = z.buildings.map((b: any, i: number) => {
+// Typed twice because z is not: Neighbor[] checks the readers, the return type checks the object built here.
+const neighbors: Neighbor[] = z.buildings.map((b: any, i: number): Neighbor => {
   const c = b.polys.flatMap((p: P[][]) => p[0]);
   const xs = c.map((p: P) => p[0]);
   const ys = c.map((p: P) => p[1]);
   return {
     i,
     polys: b.polys,
-    h: Math.max(0, ...models[i].map((m: any) => (m.source === "none" ? 0 : m.faitage - 1))),
+    h: Math.max(0, ...models[i].map((m) => (m.source === "none" ? 0 : m.ridge - 1))),
     box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
   };
 });
 z.buildings.forEach((b: any, i: number) => {
   let style: Style | null = null;
   for (const r of models[i]) {
-    progress[r.source as keyof typeof progress]++;
+    progress[r.source]++;
     if (r.source === "none") continue;
-    offsets.push({ id: b.id, bdtopo: b.height, lidar: +r.faitage.toFixed(1) });
-    const hs = r.panels.map((panel: Panel) => Math.min(panel.hA, panel.hB)).sort((p: number, q: number) => p - q);
+    offsets.push({ id: b.id, bdtopo: b.height, lidar: +r.ridge.toFixed(1) });
+    const hs = r.panels.map((panel) => Math.min(panel.hA, panel.hB)).sort((p, q) => p - q);
     const eaves = hs[hs.length >> 1] ?? 3;
-    style ??= styleOf(b, eaves, r.faitage - eaves < 1.6, surveys[b.id]);
+    style ??= styleOf(b, eaves, r.ridge - eaves < 1.6, surveys[b.id]);
     // Set-back top floor: the roof stops at the wall, behind the terrace
     const holes: P[][] = (surveys[b.id]?.compositions ?? [])
       .filter((c) => c.insets)
       .flatMap((c) => {
-        const q = (r.panels as Panel[])
+        const q = r.panels
           .filter(
             (panel) =>
               Math.abs(panel.L - (c.length ?? panel.L)) < 1 &&
@@ -296,7 +297,7 @@ z.buildings.forEach((b: any, i: number) => {
       roofings.push([roofs.length / 3, (roofs.length + r.roof.pos.length) / 3, parseInt(surveys[b.id].roofing!.slice(1), 16)]);
     {
       const c = surveys[b.id]?.lowRoofing;
-      const q = r.roof.pos as number[];
+      const q = r.roof.pos;
       if (c)
         for (let k = 0; k < q.length; k += 9)
           if (Math.max(q[k + 1], q[k + 4], q[k + 7]) < c.under)
@@ -306,7 +307,7 @@ z.buildings.forEach((b: any, i: number) => {
     for (const v of r.roof.pos) roofs.push(v);
     for (const v of r.wall.pos) setbacks.push(v);
     batches.push([i, r.wall.pos.length / 3]);
-    for (const panel of r.panels as Panel[]) {
+    for (const panel of r.panels) {
       const shop = (style.style === 1 || style.style === 2 || style.style === 4) && (near(panel, stores, 7) || (style.shop && panel.L > 5));
       panels.push(
         [
@@ -375,9 +376,7 @@ const trees = detectTrees(pointCloud, ground).filter(
     !z.buildings.some((b: any) => b.polys.some((p: P[][]) => inPolygon([tree.x, tree.y], p))),
 );
 const built = (x: number, y: number) =>
-  neighbors.some(
-    (v: any) => x >= v.boite[0] && x <= v.boite[2] && y >= v.boite[1] && y <= v.boite[3] && v.polys.some((p: P[][]) => inPolygon([x, y], p)),
-  );
+  neighbors.some((v) => x >= v.box[0] && x <= v.box[2] && y >= v.box[1] && y <= v.box[3] && v.polys.some((p) => inPolygon([x, y], p)));
 const flowerBeds: FlowerBed[] = [
   ...(((structures as any)?.flowerBeds ?? []) as FlowerBed[]),
   ...((structures?.hedges ?? []) as any[])
