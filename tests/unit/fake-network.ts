@@ -2,10 +2,12 @@
  * Replaces the network with a MADE-UP street, only to test the pipeline without the Internet.
  * Nothing from here may end up in public/ or zones/: the test writes to a temporary folder.
  * North-south street, 16 m wide, three buildings on each side. Ground at 30 m, roofs 15 m above it.
+ * To the north, the laser saw the roof of EAST2, a tree and a parked car.
  */
 import { writeArrayBuffer } from "geotiff";
 import sharp from "sharp";
 import { type P, toWGS } from "../../tools/zone/geo.ts";
+import { type LaserPoint, pointCloudFile } from "./fake-point-cloud.ts";
 
 const C: P = [700125, 6600125];
 const rect = (x0: number, y0: number, x1: number, y1: number) =>
@@ -32,6 +34,14 @@ const photo = (id: string, x: number, y: number, date: string, az: number, fov?:
   },
   assets: { sd: { href: `https://photos.test/${id}.jpg` }, hd: { href: "" } },
 });
+/** Laser points every `step` meters over a flat rectangle. */
+const scan = ([x0, y0, x1, y1]: number[], step: number, z: number, classification: number) => {
+  const points: LaserPoint[] = [];
+  for (let x = x0; x < x1; x += step) for (let y = y0; y < y1; y += step) points.push([C[0] + x, C[1] + y, z, classification]);
+  return points;
+};
+// Few points, because each one takes a millisecond to read. A roof needs one in at least a quarter of its 50 cm cells.
+const SCANS = [...scan([8.6, 20.6, 21.5, 49.5], 0.9, 45, 6), ...scan([-7, 29, -5, 31], 0.5, 38, 5), ...scan([3.6, 40, 5.4, 44.2], 0.45, 31.5, 1)];
 
 const json = (o: unknown) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json" } });
 globalThis.fetch = (async (entry: any) => {
@@ -82,7 +92,19 @@ globalThis.fetch = (async (entry: any) => {
         ],
       });
     if (c.endsWith(":metadata"))
-      return json({ features: [{ id: "d", properties: { coordonnees_nw: "0652-6871", date_debut_acquisition: "2023-03-02Z", nombre_points: 1 } }] });
+      return json({
+        features: [
+          {
+            id: "d",
+            properties: {
+              coordonnees_nw: "0652-6871",
+              date_debut_acquisition: "2023-03-02Z",
+              nombre_points: SCANS.length,
+              url_npl: "https://clouds.test/made-up-street.copc.laz",
+            },
+          },
+        ],
+      });
     if (c.endsWith("surface_hydrographique"))
       return new Response("<ExceptionReport>unknown layer</ExceptionReport>", { status: 400, headers: { "content-type": "text/xml" } });
     return json({ features: [] });
@@ -131,6 +153,7 @@ globalThis.fetch = (async (entry: any) => {
       ),
       { headers: { "content-type": "image/jpeg" } },
     );
+  if (u.host === "clouds.test") return new Response(pointCloudFile(SCANS));
   if (u.host.includes("velib")) {
     const [lon, lat] = toWGS(C[0] + 5, C[1] - 70);
     return json({ data: { stations: [{ name: "Made-up station", capacity: 30, lon, lat }] } });
