@@ -92,7 +92,7 @@ function headTags(html: string, { site, repo, artifact }: Options) {
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     data(application),
-    data({ "@context": "https://schema.org", "@type": "FAQPage", handEntity: questions(html) }),
+    data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions(html) }),
   ];
   return tags.filter(Boolean).join("\n");
 }

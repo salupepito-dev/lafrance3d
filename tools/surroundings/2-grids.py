@@ -31,7 +31,9 @@ veg = maxi((c == 5) | (c == 4), y)
 water, ne = avg(c == 9, y)
 virt, nv = avg(c == 66, y)
 bridge, np_ = avg(c == 17, y)
-np.savez_compressed(TMP + "r.npz", sol=ground, inten=inten, bat=bat, batm=batm, nb=nb, veg=veg, eau=water, virt=virt, pont=bridge)
+np.savez_compressed(
+    TMP + "r.npz", ground=ground, inten=inten, bat=bat, batm=batm, nb=nb, veg=veg, water=water, virt=virt, bridge=bridge
+)
 print(
     "eau y", np.nanmin(water), np.nanmedian(water), np.nanmax(water), "virt", np.nanmin(virt), np.nanmedian(virt), np.nanmax(virt)
 )

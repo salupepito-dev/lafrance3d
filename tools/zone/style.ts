@@ -112,8 +112,15 @@ export function styleOf(b: Bat, height: number, flat: boolean, survey?: Survey):
   };
 }
 
+/** Building seen from the ones around it: footprints, height, and box [xmin, ymin, xmax, ymax]. */
+export interface Neighbor {
+  i: number;
+  polys: P[][][];
+  h: number;
+  box: number[];
+}
 /** Height, from the foot of the panel, up to which a neighboring building touches it: no window below. */
-export function sharedWall(panel: Panel, self: number, neighbors: { i: number; polys: P[][][]; h: number; box: number[] }[]): number {
+export function sharedWall(panel: Panel, self: number, neighbors: Neighbor[]): number {
   const L = dist(panel.a, panel.b);
   if (L < 0.01) return 99;
   const n: P = [(panel.b[1] - panel.a[1]) / L, -(panel.b[0] - panel.a[0]) / L];
